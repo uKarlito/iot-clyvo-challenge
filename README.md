@@ -3,7 +3,7 @@
 
 ---
 
-## 📌 Problema que resolve
+## Problema que resolve
 
 Na jornada clínica veterinária, o check-in do paciente ainda é feito manualmente — o atendente busca o tutor pelo nome ou CPF. O **PetCheck** automatiza essa etapa usando **Visão Computacional**: a câmera da recepção reconhece o pet ao chegar, puxa o perfil completo e inicia o atendimento sem fricção.
 
@@ -11,7 +11,7 @@ Isso se conecta diretamente ao objetivo da Clyvo VET de **criar dados longitudin
 
 ---
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 ```
 [Câmera / Foto] 
@@ -37,7 +37,7 @@ Isso se conecta diretamente ao objetivo da Clyvo VET de **criar dados longitudin
 
 ---
 
-## 🛠️ Tecnologias utilizadas
+## Tecnologias utilizadas
 
 | Tecnologia | Uso |
 |---|---|
@@ -50,7 +50,7 @@ Isso se conecta diretamente ao objetivo da Clyvo VET de **criar dados longitudin
 
 ---
 
-## 📁 Estrutura do projeto
+## Estrutura do projeto
 
 ```
 pet_checkin/
@@ -67,7 +67,7 @@ pet_checkin/
 
 ---
 
-## 🚀 Como rodar
+## Como rodar
 
 ### 1. Instalar dependências
 
@@ -106,7 +106,7 @@ python pet_recognition.py list
 
 ---
 
-## 🔬 Como funciona o reconhecimento
+## Como funciona o reconhecimento
 
 ### Detecção (YOLOv8)
 O modelo YOLO detecta cães e gatos na imagem, retorna o bounding box com maior confiança e recorta o animal com 10% de padding.
@@ -122,7 +122,7 @@ O embedding da foto de check-in é comparado com todos os cadastrados. Se a simi
 
 ---
 
-## 🎯 Conexão com o projeto principal (App Clyvo VET)
+## Conexão com o projeto principal (App Clyvo VET)
 
 ```
 Check-in por VC           App Principal
@@ -138,7 +138,7 @@ O PetCheck atua como **ponto de entrada inteligente** da jornada clínica — el
 
 ---
 
-## 📊 Resultados parciais (Proof of Concept)
+## Resultados parciais (Proof of Concept)
 
 - Detecção de cães e gatos com confiança média > 85% (YOLOv8n)  
 - Identificação correta entre pets de pelagens distintas: ~90%  
@@ -147,7 +147,7 @@ O PetCheck atua como **ponto de entrada inteligente** da jornada clínica — el
 
 ---
 
-## 🔭 Próximos passos
+## Próximos passos
 
 - [ ] Integrar via API REST ao app principal (enviar perfil identificado)  
 - [ ] Adicionar múltiplas fotos por pet para embedding mais robusto  
@@ -157,7 +157,7 @@ O PetCheck atua como **ponto de entrada inteligente** da jornada clínica — el
 
 ---
 
-## 👥 Equipe
+## Equipe
 
 FIAP 2026 — Disruptive Architectures: IoT, IoB & Generative AI  
 **Parceiro:** Clyvo VET
