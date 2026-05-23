@@ -1,32 +1,46 @@
-# 🐾 PetCheck — Reconhecimento Visual de Pets para Check-in
-### Clyvo VET · FIAP Challenge 2026 · Disruptive Architectures: IoT, IoB & Generative AI
+# PetCheck — Reconhecimento Visual de Pets para Check-in Automatizado
+
+**Clyvo VET · FIAP 2026 · Disruptive Architectures: IoT, IoB & Generative AI**
 
 ---
 
-## Problema que resolve
+## O que é
 
-Na jornada clínica veterinária, o check-in do paciente ainda é feito manualmente — o atendente busca o tutor pelo nome ou CPF. O **PetCheck** automatiza essa etapa usando **Visão Computacional**: a câmera da recepção reconhece o pet ao chegar, puxa o perfil completo e inicia o atendimento sem fricção.
+PetCheck é um sistema de **check-in automatizado para clínicas veterinárias** baseado em visão computacional. Ao invés de buscar o tutor pelo nome ou CPF, a câmera da recepção reconhece o pet ao chegar e abre o perfil completo do paciente automaticamente — sem fricção, sem digitação.
 
-Isso se conecta diretamente ao objetivo da Clyvo VET de **criar dados longitudinais estruturados** e **reduzir a descontinuidade no cuidado preventivo**.
+O sistema se integra ao ecossistema **Clyvo VET**, alimentando dados longitudinais estruturados e reduzindo a descontinuidade no cuidado preventivo.
 
 ---
 
-## Arquitetura
+## Tecnologias utilizadas
+
+| Tecnologia | Versão | Uso |
+|---|---|---|
+| **Python** | 3.9+ | Backend e scripts de processamento |
+| **YOLOv8n** (Ultralytics) | latest | Detecção e localização do animal na imagem |
+| **OpenCV** | 4.x | Processamento de imagem, extração de features e anotação visual |
+| **scikit-learn** | latest | Cálculo de similaridade por cosseno entre embeddings |
+| **Flask** | 3.x | Servidor web e API REST |
+| **NumPy / Pillow** | latest | Manipulação de arrays e imagens |
+
+---
+
+## Arquitetura do sistema
 
 ```
-[Câmera / Foto] 
+[Câmera / Foto]
       │
       ▼
 [YOLOv8 — Detecção do animal]
-      │  (bounding box + espécie)
+      │  bounding box + espécie
       ▼
-[Extração de Embedding Visual]
-  ├─ Histograma HSV (cor/pelagem)
-  ├─ Gradientes Sobel (textura)
-  └─ Proporção geométrica
+[Extração de Embedding Visual (~45 dimensões)]
+  ├─ Histograma HSV (cor e saturação da pelagem)
+  ├─ Gradientes Sobel (textura da pelagem)
+  └─ Proporção geométrica W/H
       │
       ▼
-[Cosine Similarity vs. banco de pets]
+[Cosine Similarity vs. banco de embeddings]
       │
       ▼
 [Resultado: perfil do pet ou "não identificado"]
@@ -37,37 +51,30 @@ Isso se conecta diretamente ao objetivo da Clyvo VET de **criar dados longitudin
 
 ---
 
-## Tecnologias utilizadas
-
-| Tecnologia | Uso |
-|---|---|
-| **Python 3.12** | Backend / scripts |
-| **YOLOv8n** (Ultralytics) | Detecção e localização do animal na imagem |
-| **OpenCV** | Processamento de imagem, extração de features, anotação visual |
-| **scikit-learn** | Cálculo de similaridade por cosseno entre embeddings |
-| **Flask** | Servidor web / API REST para demonstração |
-| **NumPy / Pillow** | Manipulação de arrays e imagens |
-
----
-
 ## Estrutura do projeto
 
 ```
-pet_checkin/
+iot-clyvo-challenge/
+├── app.py               # Interface web (Flask) + rotas da API REST
 ├── pet_recognition.py   # Core: detecção, embedding, cadastro e check-in
-├── app.py               # Interface web (Flask)
 ├── embeddings.pkl       # Banco de embeddings (gerado automaticamente)
 ├── registered_pets/     # Fotos e metadados dos pets cadastrados
 │   └── <pet_id>/
 │       ├── photo.jpg
 │       └── info.json
-├── uploads/             # Uploads temporários
+├── uploads/             # Uploads temporários (limpo automaticamente)
 └── README.md
 ```
 
 ---
 
 ## Como rodar
+
+### Pré-requisitos
+
+- Python 3.9 ou superior
+- ~500MB de espaço livre (modelo YOLO + dependências)
+- Não requer GPU — funciona em CPU
 
 ### 1. Instalar dependências
 
@@ -77,87 +84,113 @@ pip install ultralytics opencv-python-headless numpy pillow scikit-learn flask
 
 > Na primeira execução, o YOLOv8 baixa o modelo automaticamente (~6MB).
 
-### 2. Interface Web (recomendado para demo)
+### 2. Rodar o servidor
 
 ```bash
-cd pet_checkin
+cd iot-clyvo-challenge
 python app.py
 ```
 
-Acesse: **http://localhost:5000**
+### 3. Acessar no navegador
 
-### 3. Linha de comando
-
-**Cadastrar pet:**
-```bash
-python pet_recognition.py register foto_dog.jpg pet01 "Thor" "Golden Retriever" "João Silva"
+```
+http://localhost:5000
 ```
 
-**Fazer check-in:**
-```bash
-python pet_recognition.py checkin foto_check.jpg
-```
-> Gera automaticamente `foto_check_result.jpg` com o bounding box e resultado anotado.
+---
 
-**Listar pets cadastrados:**
-```bash
-python pet_recognition.py list
-```
+## Como usar a interface
+
+### Cadastrar um pet
+1. Acesse a aba **Cadastrar Pet** na sidebar
+2. Preencha nome, raça, espécie e dados do tutor
+3. Adicione **ao menos 3 fotos** do pet (mais fotos = maior precisão)
+4. Clique em **Cadastrar Pet**
+
+### Fazer check-in
+1. Acesse a aba **Check-in**
+2. Envie uma foto ou use a câmera ao vivo
+3. Clique em **Identificar Pet**
+4. O sistema exibe o perfil completo com barra de similaridade
+
+### Gerenciar pets cadastrados
+- Aba **Pets**: visualize, edite ou remova qualquer cadastro
+
+### Acompanhar métricas
+- Aba **Dashboard**: veja taxa de acerto, histórico de check-ins e gráficos de desempenho
 
 ---
 
 ## Como funciona o reconhecimento
 
-### Detecção (YOLOv8)
-O modelo YOLO detecta cães e gatos na imagem, retorna o bounding box com maior confiança e recorta o animal com 10% de padding.
+### 1. Detecção (YOLOv8)
+O modelo detecta cães e gatos na imagem, retorna o bounding box com maior confiança e recorta o animal com 10% de padding.
 
-### Embedding Visual
-Cada animal recortado é representado por um vetor de ~45 dimensões combinando:
-- **Histograma HSV**: captura a cor e saturação da pelagem (16+8+4 bins)
-- **Gradientes de Sobel**: captura textura e padrão da pelagem (16 bins)
-- **Proporção W/H**: captura a forma/porte do animal (1 valor)
+### 2. Embedding Visual
+Cada animal recortado é representado por um vetor de ~45 dimensões:
 
-### Matching por Similaridade de Cosseno
-O embedding da foto de check-in é comparado com todos os cadastrados. Se a similaridade máxima ≥ 0.82 (limiar ajustável), o pet é identificado.
+- **Histograma HSV** — captura cor e saturação da pelagem (16 + 8 + 4 bins)
+- **Gradientes de Sobel** — captura textura e padrão da pelagem (16 bins)
+- **Proporção W/H** — captura a forma e porte do animal (1 valor)
 
----
-
-## Conexão com o projeto principal (App Clyvo VET)
-
-```
-Check-in por VC           App Principal
-─────────────────         ─────────────────────────────
-Pet reconhecido  ──────►  Perfil abre automaticamente
-      │                   Formulário pré-preenchido
-      │                   Histórico clínico carregado
-      │                   IA gera insights do animal
-      └──────────────────► WhatsApp: tutor notificado
-```
-
-O PetCheck atua como **ponto de entrada inteligente** da jornada clínica — eliminando fricção no check-in e alimentando os dados longitudinais que a Clyvo VET precisa.
+### 3. Matching por Similaridade de Cosseno
+O embedding da foto de check-in é comparado com todos os cadastrados. Se a similaridade máxima **≥ 0.82** (limiar configurável), o pet é identificado.
 
 ---
 
 ## Resultados parciais (Proof of Concept)
 
-- Detecção de cães e gatos com confiança média > 85% (YOLOv8n)  
-- Identificação correta entre pets de pelagens distintas: ~90%  
-- Latência média por check-in: < 2 segundos (CPU local)  
-- Limiar de similaridade configurável (padrão: 0.82)  
+| Métrica | Resultado |
+|---|---|
+| Confiança média de detecção (YOLOv8n) | **> 85%** |
+| Acurácia de identificação entre pelagens distintas | **~90%** |
+| Latência média por check-in (CPU local) | **< 2 segundos** |
+| Limiar de similaridade (padrão) | **0.82** |
+
+---
+
+## Integração com o App Clyvo VET
+
+```
+Check-in por Visão Computacional       App Principal Clyvo VET
+──────────────────────────────         ─────────────────────────────────
+Pet reconhecido na recepção  ──────►  Perfil abre automaticamente
+                                       Formulário pré-preenchido
+                                       Histórico clínico carregado
+                                       IA gera insights do animal
+                                       WhatsApp: tutor é notificado
+```
+
+O PetCheck atua como **ponto de entrada inteligente** da jornada clínica — eliminando a fricção no check-in e alimentando os dados longitudinais que a Clyvo VET precisa para cuidado preventivo contínuo.
+
+---
+
+## API REST
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/` | Interface web |
+| `POST` | `/register` | Cadastrar novo pet (multipart/form-data) |
+| `POST` | `/checkin` | Identificar pet por foto |
+| `GET` | `/pets` | Listar todos os pets cadastrados |
+| `PUT` | `/pets/<id>` | Atualizar dados de um pet |
+| `DELETE` | `/pets/<id>` | Remover pet do sistema |
+| `GET` | `/dashboard` | Retornar histórico de check-ins |
 
 ---
 
 ## Próximos passos
 
-- [ ] Integrar via API REST ao app principal (enviar perfil identificado)  
-- [ ] Adicionar múltiplas fotos por pet para embedding mais robusto  
-- [ ] Testar com modelo fine-tuned em dataset de raças específicas  
-- [ ] Deploy em edge device (Raspberry Pi) para câmera de recepção real  
-- [ ] Integração com MQTT para notificação em tempo real da chegada do pet  
+- [ ] Integrar via API REST ao app principal (enviar perfil identificado)
+- [ ] Adicionar múltiplas fotos por pet para embedding mais robusto
+- [ ] Fine-tuning do modelo em dataset de raças específicas brasileiras
+- [ ] Deploy em edge device (Raspberry Pi) para câmera de recepção real
+- [ ] Integração com MQTT para notificação em tempo real da chegada do pet
+- [ ] Autenticação e controle de acesso por clínica
 
 ---
 
 ## Equipe
 
-FIAP 2026 — Disruptive Architectures: IoT, IoB & Generative AI  
-**Parceiro:** Clyvo VET
+**FIAP 2026 — Disruptive Architectures: IoT, IoB & Generative AI**
+Parceiro: **Clyvo VET**
